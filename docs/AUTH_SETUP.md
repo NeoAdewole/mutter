@@ -64,8 +64,11 @@ Site layouts change from time to time. If a label below no longer matches, the i
 2. Homepage URL: your site. Authorization callback URL: `<site>/auth/github/callback`.
 3. Register, then **Generate a new client secret**. Copy the Client ID and the secret.
 4. Mutter asks for the `user:email` scope so it receives the person's verified primary email even when it is not public.
+5. **It must be an OAuth App, not a "GitHub App"** (the two sit side by side in Developer settings). A GitHub App ignores scopes and fails sign-in with `403 Resource not accessible by integration` on `/user/emails`, unless you also grant it Account permissions → Email addresses → Read-only. Hit and fixed on 2026-11-28 by switching to an OAuth App; GitHub sign-up then worked for real.
 
 ### Twitter (X)
+> **Paused (2026-11-28).** Twitter is switched off in `AuthProviders::PAUSED` (`config/auth_providers.rb`): no button, not registered, `/auth/twitter2` says it is unavailable. A real attempt failed because X answered `client-not-enrolled` (403) to `GET /2/users/me`: the developer App must be attached to a Project with API access (likely a paid plan; unconfirmed). To turn it back on, fix that in the X console, put the new OAuth 2.0 Client ID and Secret in place, remove `'twitter2'` from `PAUSED`, restart the server, and restore the Twitter rows in `spec/requests/sessions_spec.rb` and `registrations_spec.rb`.
+
 1. <https://developer.x.com/en/portal/dashboard>: create a Project and an App.
 2. App → **User authentication settings → Set up**: turn on **OAuth 2.0**; type **Web App, Automated App or Bot** (a confidential client); callback URI `<site>/auth/twitter2/callback`; website URL: your site.
 3. **Keys and tokens → OAuth 2.0 Client ID and Client Secret.** (Not the "API key" or the bearer token.)

@@ -32,7 +32,14 @@ RSpec.describe AuthProviders do
   end
 
   describe 'where credentials come from' do
-    before { without_env('GITHUB_CLIENT_ID', 'GITHUB_CLIENT_SECRET') }
+    # Real credentials may be stored in config/credentials.yml.enc on a developer's machine, so hide those too.
+    before do
+      without_env('GITHUB_CLIENT_ID', 'GITHUB_CLIENT_SECRET')
+      allow(credentials).to receive(:dig).and_call_original
+      allow(credentials).to receive(:[]).and_call_original
+      allow(credentials).to receive(:dig).with(:github, anything).and_return(nil)
+      %i[github_client_id github_client_secret].each { |key| allow(credentials).to receive(:[]).with(key).and_return(nil) }
+    end
 
     it 'prefers an environment variable, then nested credentials, then flat ones' do
       allow(credentials).to receive(:dig).and_call_original
@@ -73,6 +80,18 @@ RSpec.describe AuthProviders do
 
   it 'asks GitHub for the email scope, so a private email address still comes through' do
     expect(github.options).to include(scope: 'user:email')
+  end
+
+  it 'keeps a paused provider listed but never configured, even with credentials' do
+    twitter = described_class.find('twitter2')
+
+    expect(described_class::PAUSED).to eq(['twitter2'])
+    expect(twitter.client_id).to be_present
+    expect(twitter.client_secret).to be_present
+    expect(twitter).to be_paused
+    expect(twitter).not_to be_configured
+    expect(described_class.configured.map(&:key)).not_to include('twitter2')
+    expect(described_class.find('github')).not_to be_paused
   end
 
   it 'only ever offers connecting YouTube, never signing in with it' do

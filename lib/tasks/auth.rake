@@ -5,11 +5,14 @@ namespace :auth do
     base = ENV.fetch('BASE_URL', 'http://localhost:3000').chomp('/')
 
     AuthProviders.all.each do |provider|
-      state = provider.configured? ? 'configured' : 'MISSING   '
+      state = if provider.paused? then 'paused    '
+              elsif provider.configured? then 'configured'
+              else 'MISSING   '
+              end
       puts format('%-10<state>s %-10<name>s %<url>s', state: state, name: provider.label, url: "#{base}#{provider.callback_path}")
     end
 
-    missing = AuthProviders.all.reject(&:configured?)
+    missing = AuthProviders.all.reject { |provider| provider.configured? || provider.paused? }
     puts "\nSet up #{missing.map(&:label).join(', ')}: see docs/AUTH_SETUP.md." if missing.any?
   end
 end

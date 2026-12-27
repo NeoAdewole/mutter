@@ -6,12 +6,16 @@ Sizes: S (an hour or less), M (a session), L (needs a design conversation first)
 
 ## Next up
 
-- [ ] **Register the sign-in apps and try each for real** (S, needs the owner). GitHub, Twitter, Google (also YouTube) and Discord have no credentials yet; Twitch does. Follow `docs/AUTH_SETUP.md`, then run `bin/rails auth:status`. Until then each service's flow is verified only up to its login page and against realistic mock responses, never a real sign-in.
+- [ ] **Register the sign-in apps and try each for real** (S, needs the owner). **GitHub sign-up and Google sign-in are verified for real** (by 2026-12-27). Connect YouTube, Discord and Twitch have credentials but have not been tried yet. Twitter is **paused** (`AuthProviders::PAUSED`): X rejected the app with `client-not-enrolled`, so its developer App must be moved into a Project with API access first. Follow `docs/AUTH_SETUP.md`, then run `bin/rails auth:status`. Until a service has been tried, its flow is verified only up to its login page and against realistic mock responses.
 
 - [ ] **Image upload and media library** (L). Replace "image web address" on slides, cards and Markdown with ActiveStorage uploads and a picker. Needs decisions: storage (local, S3), size and type limits, alt text.
 - [ ] **Draft state and preview for blocks** (M). Edit a published page's blocks privately, then publish. Today blocks are live as soon as they are saved.
 - [ ] **Roles beyond admin** (M). An "editor" who can manage pages but not users or settings.
 - [ ] **Redirects when a slug changes** (S). Old addresses should still work.
+
+## Content features (Chorus)
+
+- [ ] Connected social profiles, cross-posting with media, and one feed of a member's posts. Ten increments, platform limits and open decisions in `docs/CONTENT_PLAN.md`. Start with increment 1 (M).
 
 ## Page builder
 

@@ -2,7 +2,7 @@ module Admin
   # A read-only health snapshot for the admin System page. It reports whether
   # each integration has credentials, never the credentials themselves.
   class SystemStatus
-    Provider = Struct.new(:label, :configured)
+    Provider = Struct.new(:label, :configured, :paused)
 
     def app
       {
@@ -30,7 +30,7 @@ module Admin
     end
 
     def providers
-      @providers ||= AuthProviders.all.map { |provider| Provider.new(provider.label, provider.configured?) }
+      @providers ||= AuthProviders.all.map { |provider| Provider.new(provider.label, provider.configured?, provider.paused?) }
     end
 
     def record_counts

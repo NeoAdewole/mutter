@@ -39,6 +39,7 @@ RSpec.describe 'Admin system page', type: :request do
     expect(rows['GitHub']).to include('Configured')
     expect(rows['Discord']).to include('Missing')
     expect(rows['Google']).to include('Missing')
+    expect(rows['Twitter']).to include('Paused')
     expect(response.body).not_to include('VISIBLE')
     expect(response.body).not_to include('only-an-id')
   end

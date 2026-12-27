@@ -31,7 +31,8 @@ RSpec.describe 'Signing in with each provider', type: :request do
     follow_redirect! # -> /auth/:provider/callback
   end
 
-  shapes.each do |provider, shape|
+  # A paused provider is not registered, so it has no flow to drive (see 'a paused provider' below).
+  shapes.except(*AuthProviders::PAUSED).each do |provider, shape|
     describe Identity.label_for(provider) do
       before { mock_provider(provider, shape) }
 
@@ -191,6 +192,18 @@ RSpec.describe 'Signing in with each provider', type: :request do
       expect { delete identity_path(identity) }.not_to change(Identity, :count)
 
       expect(response).to redirect_to(new_session_path)
+    end
+  end
+
+  describe 'a paused provider (Twitter)' do
+    it 'is not on the sign-in or sign-up pages, and its address says it is unavailable' do
+      get new_session_path
+      expect(html.at_css("form[action='/auth/twitter2']")).to be_nil
+
+      get '/auth/twitter2'
+
+      expect(response).to redirect_to(new_session_path)
+      expect(flash[:alert]).to include("Twitter isn't available")
     end
   end
 

@@ -9,7 +9,7 @@ RSpec.describe 'Registrations (sign up)', type: :request do
       expect(response.body).to include('/auth/google_oauth2')
       expect(response.body).to include('/auth/discord')
       expect(response.body).to include('/auth/twitch')
-      expect(response.body).to include('/auth/twitter2')
+      expect(response.body).not_to include('/auth/twitter2') # paused, see AuthProviders::PAUSED
       expect(response.body).to include('/auth/developer')
       expect(response.body).not_to match(/Sign In With/i), 'sign-up page should say "Sign Up", not "Sign In"'
     end

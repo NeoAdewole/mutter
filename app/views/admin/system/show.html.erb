@@ -45,7 +45,9 @@
           <tr>
             <td><%= provider.label %></td>
             <td>
-              <% if provider.configured %>
+              <% if provider.paused %>
+                <span class="badge badge-ghost badge-sm">Paused</span>
+              <% elsif provider.configured %>
                 <span class="badge badge-success badge-sm">Configured</span>
               <% else %>
                 <span class="badge badge-warning badge-sm">Missing</span>

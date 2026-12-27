@@ -26,8 +26,13 @@ module AuthProviders
       AuthProviders.credential(self, :client_secret)
     end
 
+    def paused?
+      AuthProviders::PAUSED.include?(key)
+    end
+
+    # Registered and offered only when it has credentials and has not been switched off.
     def configured?
-      client_id.present? && client_secret.present?
+      !paused? && client_id.present? && client_secret.present?
     end
 
     def connect_only?
@@ -39,6 +44,12 @@ module AuthProviders
       "/auth/#{key}/callback"
     end
   end
+
+  # Services switched off on purpose, whatever credentials exist: no button, not registered with OmniAuth,
+  # /auth/<key> says it is unavailable. Remove the key to turn one back on (then restart the server).
+  #   twitter2: X refuses Mutter's app ("client-not-enrolled") until its developer App is attached to a
+  #   Project with API access; paused 2026-11-28 until that is sorted out.
+  PAUSED = %w[twitter2].freeze
 
   # Order is the order the buttons appear in.
   ALL = [

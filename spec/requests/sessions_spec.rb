@@ -9,7 +9,7 @@ RSpec.describe 'Sessions (log in)', type: :request do
       expect(response.body).to include('/auth/google_oauth2')
       expect(response.body).to include('/auth/discord')
       expect(response.body).to include('/auth/twitch')
-      expect(response.body).to include('/auth/twitter2')
+      expect(response.body).not_to include('/auth/twitter2') # paused, see AuthProviders::PAUSED
       expect(response.body).to include('/auth/developer')
     end
   end
