@@ -8,6 +8,15 @@ class Identity < ApplicationRecord
   # asking for channel access; "Sign in with Google" is a separate provider.)
   CONNECT_ONLY_PROVIDERS = %w[youtube].freeze
 
+  # Providers that only report an email address they have checked belongs to the person, so it
+  # can be trusted to find their account. GitHub does so because we ask for user:email. (The
+  # developer strategy is registered only in development and tests.)
+  VERIFIED_EMAIL_PROVIDERS = %w[google_oauth2 github twitch discord developer].freeze
+
+  def self.verifies_email?(provider)
+    VERIFIED_EMAIL_PROVIDERS.include?(provider.to_s)
+  end
+
   PROVIDER_LABELS = {
     'github' => 'GitHub',
     'twitter2' => 'Twitter',

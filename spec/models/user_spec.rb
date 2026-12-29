@@ -137,12 +137,20 @@ RSpec.describe User, type: :model do
     end
 
     it 'links a new identity to an existing password-registered account with the same email, leaving password_set untouched' do
-      existing = create(:user, email: 'oauth-user@example.com', password_set: true)
+      existing = create(:user, email: 'oauth-user@example.com', password_set: true, email_verified_at: Time.current)
 
       user = described_class.find_or_create_from_auth_hash(auth_hash)
 
       expect(user).to eq(existing)
       expect(user.password_set).to be true
+    end
+
+    it 'refuses to link to an account whose email address was never proven' do
+      create(:user, email: 'oauth-user@example.com')
+
+      expect { described_class.find_or_create_from_auth_hash(auth_hash) }
+        .to raise_error(described_class::UnprovenEmail)
+      expect(Identity.count).to eq(0)
     end
 
     it 'does not reset password_set on repeat OAuth sign-ins' do

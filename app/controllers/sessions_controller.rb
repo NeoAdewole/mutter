@@ -1,5 +1,6 @@
 class SessionsController < ApplicationController
   include AttemptLimited
+  include SignInRefusals
 
   limit_attempts to: 10, within: 3.minutes, only: :create, back_to: :new_session_path
   # A provider sends people back without this site's token (OmniAuth guards that round trip itself).
@@ -34,10 +35,6 @@ class SessionsController < ApplicationController
 
   private
 
-  def refuse_incomplete_sign_in
-    redirect_to new_session_path, alert: 'Sign in could not be completed. Please try again.'
-  end
-
   def handle_password_login
     email_or_username = params[:user][:email]
     @user = User.find_by(email: email_or_username) || User.find_by(username: email_or_username)
@@ -61,9 +58,15 @@ class SessionsController < ApplicationController
     return redirect_to(root_path, alert: 'Failed to sign in!') unless user.persisted?
     return refuse_suspended_login(user) if user.suspended?
 
+    user.confirm_email_from(auth)
     newly_created = user.previously_new_record?
+    welcome(user, Identity.label_for(auth.provider), newly_created)
+  rescue EmailOwnership::UnprovenEmail
+    refuse_unproven_email(auth)
+  end
+
+  def welcome(user, provider_name, newly_created)
     destination = login(user)
-    provider_name = Identity.label_for(auth.provider)
 
     # Asked until they give a real address (Twitter never sends one), then not again on later sign-ins.
     if user.placeholder_email?
@@ -91,7 +94,10 @@ class SessionsController < ApplicationController
     auth = request.env['omniauth.auth']
     provider_name = Identity.label_for(auth.provider)
 
-    case current_user.connect_identity_from_auth_hash(auth)
+    result = current_user.connect_identity_from_auth_hash(auth)
+    current_user.confirm_email_from(auth) unless result == :conflict
+
+    case result
     when :connected
       sign_in_note = Identity::CONNECT_ONLY_PROVIDERS.include?(auth.provider.to_s) ? '' : ' You can sign in with it too now.'
       redirect_to connection_return_path, notice: "Connected your #{provider_name} account.#{sign_in_note}"
@@ -101,23 +107,6 @@ class SessionsController < ApplicationController
       redirect_to connection_return_path,
                   alert: "That #{provider_name} account is already connected to a different Mutter account."
     end
-  end
-
-  def refuse_suspended_login(user)
-    reason = user.suspension_reason.presence
-    redirect_to new_session_path,
-                alert: "This account has been suspended#{": #{reason}" if reason}. Contact a site admin if you think that is a mistake."
-  end
-
-  def refuse_new_account
-    redirect_to new_session_path, alert: 'New sign-ups are paused right now. If you already have an account, sign in with the method you used before.'
-  end
-
-  # YouTube (and any other connect-only provider) must never create or log in an account.
-  def refuse_connect_only_login(auth)
-    redirect_to new_session_path,
-                alert: "#{Identity.label_for(auth.provider)} can only be connected to an account you're already signed in to. " \
-                       'Sign in first, then connect it from your profile page.'
   end
 
   def connecting_provider?

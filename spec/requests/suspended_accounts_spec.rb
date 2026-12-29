@@ -53,6 +53,7 @@ RSpec.describe 'Suspended accounts', type: :request do
     end
 
     it 'is refused when the provider email matches a suspended account, without linking the new identity' do
+      user.update!(email_verified_at: Time.current)
       user.suspend!
       mock_provider_auth(uid: 'brand-new', email: 'member@example.com')
 

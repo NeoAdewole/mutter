@@ -136,7 +136,7 @@ RSpec.describe 'Site settings in effect', type: :request do
     end
 
     it 'still lets a member whose provider email matches their account sign in with a new provider' do
-      user = create(:user, email: 'match@example.com')
+      user = create(:user, email: 'match@example.com', email_verified_at: Time.current)
       mock_provider_auth(uid: 'dev-first-time', email: 'match@example.com')
 
       post '/auth/developer'

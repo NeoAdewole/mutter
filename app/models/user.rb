@@ -16,6 +16,7 @@ class User < ApplicationRecord
   normalizes :email, with: ->(email) { email.strip.downcase }
 
   include Moderatable
+  include EmailOwnership
 
   SORTS = Moderatable::SORTS
 
@@ -46,7 +47,9 @@ class User < ApplicationRecord
     password_set? || identities.where.not(id: identity.id).where.not(provider: Identity::CONNECT_ONLY_PROVIDERS).exists?
   end
 
+  # Raises EmailOwnership::UnprovenEmail rather than link to an account on an unproven address.
   def self.find_or_create_from_auth_hash(auth_hash)
+    refuse_unproven_email_match!(auth_hash)
     identity = Identity.find_or_create_by(provider: auth_hash.provider, uuid: auth_hash.uid)
     handle = ProviderHandle.for(auth_hash)
 
