@@ -73,7 +73,7 @@ Each ships something a member can use and ends with `bin/check` green. S = an ho
 
 | # | Increment | Done when | Size |
 |---|---|---|---|
-| 0 | **Fix-ups** from `DESIGN_REVIEW.md`: delete confirmation, email linking, login CSRF, form styling, remove the Tweets pages, sign-in destination | Each has a spec, and the forms are usable | M to L |
+| 0 | **Fix-ups (done 2026-12-29, CLE-79 to CLE-91)** from `DESIGN_REVIEW.md`: delete confirmation, email linking, login CSRF, form styling, remove the Tweets pages, sign-in destination | Each has a spec, and the forms are usable | M to L |
 | 1 | **Connections page and first platform** (Bluesky): `social_accounts`, encryption, connect / list / disconnect | A real Bluesky account connects and disconnects | M |
 | 2 | **Compose, save draft, send now** (text): `posts`, `post_targets`, Solid Queue, character count, per-target status and retry; Chorus in the navbar | A draft can be reopened and sent; a failure says why; a retry cannot post twice | M |
 | 3 | **Feed**: `feed_items` (written on send, so it shows at once), sync job, refresh, paging, filter by account | Posts made in and outside Mutter both show, once each | M |

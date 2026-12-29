@@ -2,6 +2,8 @@
 
 2026-12-29, at `2ba0023`. Covers the code, the member-facing pages (desktop, two at phone width) and `CONTENT_PLAN.md`. No application code was changed.
 
+**Status, 2026-12-29:** everything below is implemented (Linear CLE-79 to CLE-91). Still open: production needs a mail provider and its `SMTP_*` variables (CLE-89). The problems are described as they were found.
+
 ## Fix before building on it
 
 | # | Problem | How it was confirmed | Fix | Size |

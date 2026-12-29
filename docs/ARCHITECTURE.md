@@ -12,6 +12,7 @@ One screen per area: what it does, the rules that are easy to break, and where t
 | `/<section>/<path>` | `PagesController#show` | `Page` rows (CMS) |
 | `/streaming/live-chat` | `StreamingController#show` | built-in, login required |
 | `/admin/...` | `Admin::*Controller` | see Admin |
+| `/registration/edit`, `/password/edit`, `/connections` | the account area (tabs in `shared/_account_tabs`) | login required |
 
 The CMS routes are last in `config/routes.rb` because they claim everything beneath the four section names. Put new fixed routes above them.
 
@@ -21,8 +22,11 @@ The CMS routes are last in `config/routes.rb` because they claim everything bene
 
 - `User` with `has_secure_password`, a unique Mutter `username`, an `admin` flag and `suspended_at` (see `Moderatable`). A suspended user is never "signed in", even with a live session (`ApplicationController#set_current_user`).
 - **Providers**: GitHub, Twitter (`twitter2`), Google, Twitch and Discord sign people in; YouTube can only be connected (`Identity::CONNECT_ONLY_PROVIDERS`). `config/auth_providers.rb` (`AuthProviders`) is the one list: strategy, scopes, credential lookup (ENV, nested credentials, flat credentials), console URL. `config/initializers/omniauth.rb` registers only providers that have credentials; the buttons (`ApplicationHelper#identity_providers`), the admin System page and `bin/rails auth:status` read the same list. `/auth/<anything not registered>` lands on `OmniauthCallbacksController#unavailable`. `AuthProviders::PAUSED` switches a provider off whatever credentials exist (Twitter is paused: X refuses the app). Registering the apps with each service is manual: `docs/AUTH_SETUP.md`.
-- `Identity` is one connected provider account. One person can have different names on different services, so handles are per identity (`ProviderHandle`). Sign-in goes through OmniAuth (`SessionsController#create`, `OmniauthCallbacksController#failure`); people disconnect their own accounts with `IdentitiesController#destroy` (refused if it is their last way in; YouTube is always allowed). An account made without an email (Twitter) has a placeholder address and is sent to the profile page until a real one is added. Specs use OmniAuth test mode (`spec/support/omniauth.rb`) and throwaway credentials set in `spec/rails_helper.rb`; `spec/requests/auth_providers_flow_spec.rb` runs every provider's sign-up, sign-in, connect, disconnect and failure paths.
-- Password reset: `PasswordResetsController`, `PasswordMailer`. Sign-ups can be switched off with the `signups_enabled` setting.
+- `Identity` is one connected provider account. One person can have different names on different services, so handles are per identity (`ProviderHandle`). Provider sign-in comes back to `SessionsController#omniauth` (the only action that skips the CSRF token check; the password form is `#create`), failures to `OmniauthCallbacksController#failure`, and refusals are worded in `SignInRefusals`. People see and disconnect their own accounts on `/connections` (`IdentitiesController`) (refused if it is their last way in; YouTube is always allowed). An account made without an email (Twitter) has a placeholder address and is sent to the profile page until a real one is added. Specs use OmniAuth test mode (`spec/support/omniauth.rb`) and throwaway credentials set in `spec/rails_helper.rb`; `spec/requests/auth_providers_flow_spec.rb` runs every provider's sign-up, sign-in, connect, disconnect and failure paths.
+- **Linking by email** (`EmailOwnership`): anyone can register any address, so a new provider identity joins an existing account only if that account's address is proven (`users.email_verified_at`) and the provider verifies addresses (`Identity::VERIFIED_EMAIL_PROVIDERS`). Proven by a provider sign-up, or by signing in or connecting with a provider that reports the same address; changing the address clears it; a password reset does not set it. Before adding a provider to that list, check that it only returns verified addresses.
+- **After signing in** people return to the page that asked them to log in (`session[:return_to]`, our own paths only), otherwise home. `login` resets the session and returns the destination.
+- **Attempt limits** (`AttemptLimited`): 10 log ins per 3 minutes and 5 reset requests per 10 minutes per address, counted in `Rails.cache`, so they do nothing where the cache is off (tests, and development without `bin/rails dev:cache`).
+- Password reset: `PasswordResetsController`, `PasswordMailer`. A password change or reset does not sign out other sessions. Sign-ups can be switched off with the `signups_enabled` setting. Deleting your own account needs the username typed out.
 
 ## Streaming
 
@@ -54,6 +58,7 @@ The CMS routes are last in `config/routes.rb` because they claim everything bene
 ## Front end
 
 - Layouts: `application`, `admin`, `bare` (maintenance). The navbar is built from `NavigationHelper`.
+- Member-facing forms use `form-page`, `page-title`, `section-title` and `form-field` (in the Tailwind input file) with DaisyUI `input` and `btn`. Bootstrap class names do nothing here. A DaisyUI `alert` puts its children side by side, so wrap its content in one element.
 - Stimulus controllers in `app/javascript/controllers` (carousel, chat); importmap, no bundler. Tailwind input is `app/assets/tailwind/application.css` with `@source` lines for views, helpers and JS.
 - Shared partials in `app/views/shared` (carousel takes `slides:`, flash, form errors, nav).
 
@@ -62,5 +67,7 @@ The CMS routes are last in `config/routes.rb` because they claim everything bene
 Postgres. Main tables: `users`, `identities`, `pages`, `page_blocks`, `block_items`, `site_settings`, `audit_logs`. Cascades: deleting a page deletes its blocks and items; deleting a featured page nullifies `block_items.featured_page_id`.
 
 ## Deploy
+
+Production mail and link settings come from the environment (`config/mail_settings.rb` lists the variables). No mail server is configured yet, so sign-up works but no mail is sent until `SMTP_ADDRESS` and friends are set. Action Cable uses Redis only if `REDIS_URL` is set.
 
 `staging` and `pipeline` branches run tests and linters in GitHub Actions and deploy to Render (`render.yaml`; also `fly.toml` and a `Dockerfile` exist). The Render service id in the workflow is still a placeholder.

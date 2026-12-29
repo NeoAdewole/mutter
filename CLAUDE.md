@@ -14,7 +14,7 @@ The user's running record lives outside the repo, in `C:\Users\matta\OneDrive\Do
 - The repo is in WSL (Ubuntu-26.04) at `~/apps/mutter`; from Windows it is `\\wsl.localhost\Ubuntu-26.04\home\matta\apps\mutter`.
 - Run shell commands as `wsl.exe -e bash -lc 'cd ~/apps/mutter && <cmd>'`. Keep the inner command simple: nested quotes and heredocs break in Git Bash, so write files with the Edit/Write tools instead.
 - Edit and Write need a prior Read of the file (a `cat` in Bash does not count).
-- The user's own dev server runs on **:3000**. For a throwaway server use `bin/rails server -p 3001 -b 127.0.0.1 -P /tmp/mutter3001.pid` as a background task. The built-in browser pane accepts `localhost:3001`. Postgres is local (user `postgres`, DBs `mutter_dev` / `mutter_test`).
+- The user's own dev server runs on **:3000**. For a throwaway server use `bin/rails server -p 3011 -b 127.0.0.1 -P /tmp/mutter3011.pid` as a background task (3001 is taken by another app on this machine). Prefix `MUTTER_DB_SUFFIX=_review` and run `db:create db:schema:load` for a disposable database, and drop it afterwards. Postgres is local (user `postgres`, DBs `mutter_dev` / `mutter_test`).
 - Anything created in the dev DB for a manual check (admin users, pages, settings) must be deleted afterwards. Say so if you leave something.
 
 ## Checks (all must pass before a commit)
@@ -54,7 +54,7 @@ Use `/feature` to start and `/wrap-up` to finish. In short:
 
 1. Check `docs/ROADMAP.md` and the relevant section of `docs/ARCHITECTURE.md`. Restate the goal; ask only if a real decision is the user's.
 2. Write failing specs, build, run `bin/check`.
-3. Look at it in the browser (desktop, tablet, phone width) against a :3001 server, then clean up the data.
+3. Look at it in the browser (desktop, tablet, phone width) against a :3011 server, then clean up the data.
 4. Update `docs/ARCHITECTURE.md` and `docs/ROADMAP.md` in the repo, and append to the three running docs.
 5. Tell the user what was verified and what was not. Commit when asked.
 

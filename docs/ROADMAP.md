@@ -8,6 +8,9 @@ Sizes: S (an hour or less), M (a session), L (needs a design conversation first)
 
 - [ ] **Register the sign-in apps and try each for real** (S, needs the owner). **GitHub sign-up and Google sign-in are verified for real** (by 2026-12-27). Connect YouTube, Discord and Twitch have credentials but have not been tried yet. Twitter is **paused** (`AuthProviders::PAUSED`): X rejected the app with `client-not-enrolled`, so its developer App must be moved into a Project with API access first. Follow `docs/AUTH_SETUP.md`, then run `bin/rails auth:status`. Until a service has been tried, its flow is verified only up to its login page and against realistic mock responses.
 
+- [ ] **Set up outgoing mail for production** (S, needs the owner). Pick a mail provider and set `SMTP_ADDRESS`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `MAIL_FROM` (and `APP_HOST` off Render); then try sign-up and password reset there (CLE-89).
+- [ ] **Sign out other sessions when the password changes** (M). The cookie holds only the user id, so an old session outlives a reset.
+
 - [ ] **Image upload and media library** (L). Replace "image web address" on slides, cards and Markdown with ActiveStorage uploads and a picker. Needs decisions: storage (local, S3), size and type limits, alt text.
 - [ ] **Draft state and preview for blocks** (M). Edit a published page's blocks privately, then publish. Today blocks are live as soon as they are saved.
 - [ ] **Roles beyond admin** (M). An "editor" who can manage pages but not users or settings.
@@ -15,7 +18,7 @@ Sizes: S (an hour or less), M (a session), L (needs a design conversation first)
 
 ## Content features (Chorus)
 
-- [ ] Connected social profiles, cross-posting with media, and one feed of a member's posts. Increments, platform limits and open decisions in `docs/CONTENT_PLAN.md`. Start with increment 0, the fix-ups in `docs/DESIGN_REVIEW.md` (three are security or data-loss problems).
+- [ ] Connected social profiles, cross-posting with media, and one feed of a member's posts. Increments, platform limits and open decisions in `docs/CONTENT_PLAN.md`. Increment 0 (the fix-ups in `docs/DESIGN_REVIEW.md`) is done; next is increment 1.
 
 ## Page builder
 

@@ -1,6 +1,6 @@
 # Setting up sign-in providers
 
-Mutter can sign people in with **GitHub, Twitter, Google, Twitch and Discord**, and can connect **YouTube** to an existing account. The code for all six is finished and tested. What each one needs from you is an *app registration* on the service's own developer site, which gives you a **Client ID** and a **Client secret**. A provider with no credentials is simply not offered: no button on the sign-in, sign-up or profile pages, and `/auth/<name>` explains that it is unavailable.
+Mutter can sign people in with **GitHub, Twitter, Google, Twitch and Discord**, and can connect **YouTube** to an existing account. The code for all six is finished and tested. What each one needs from you is an *app registration* on the service's own developer site, which gives you a **Client ID** and a **Client secret**. A provider with no credentials is simply not offered: no button on the sign-in, sign-up or Connected accounts pages, and `/auth/<name>` explains that it is unavailable.
 
 Check where you are at any time:
 
@@ -100,7 +100,7 @@ Nothing separate: it uses the Google credentials. Signed-in people connect it fr
 ## 3. Check it worked
 
 1. `bin/rails auth:status` shows the service as `configured`, and the System page shows Configured.
-2. Restart the server. The service's button appears on the sign-in, sign-up and profile pages.
+2. Restart the server. The service's button appears on the sign-in, sign-up and Connected accounts pages.
 3. Sign in with a spare account from that service. You should land on the About page with "Welcome! Your account was created using …". Sign out and in again: "Welcome back". From a normal account, **Profile → Connect** the service, then **Disconnect** it again.
 
 ## 4. When something goes wrong
