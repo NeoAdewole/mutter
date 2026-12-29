@@ -1,7 +1,7 @@
-<h2 class=""><%= verb %> With Identity Providers</h2>
-<div class="d-flex align-items-center justify-content-between flex-wrap gap-2 my-4">
+<h2 class="section-title"><%= verb %> With Identity Providers</h2>
+<div class="my-4 flex flex-wrap gap-2">
   <% sign_in_providers.each do |provider| %>
-    <div class="col-auto">
+    <div>
       <%= button_to "#{verb} with #{provider[:label]}", "/auth/#{provider[:key]}",
                      method: :post, data: { turbo: 'false' }, class: 'btn btn-secondary' %>
     </div>

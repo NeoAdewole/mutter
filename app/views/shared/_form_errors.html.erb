@@ -1,7 +1,10 @@
-<%  if form.object.errors.any? %>
-  <div class="alert alert-danger">
-    <% form.object.errors.full_messages.each do |message| %>
-      <div><%= message %></div>
-    <% end %>
+<% if form.object.errors.any? %>
+  <%# An alert puts its children side by side, so the messages share one list. %>
+  <div class="alert alert-error mb-4" role="alert" data-form-errors>
+    <ul class="list-disc pl-4">
+      <% form.object.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
   </div>
 <% end %>

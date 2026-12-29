@@ -42,3 +42,12 @@
   .cms-body th, .cms-body td { @apply border border-base-content/20 px-3 py-1; }
   .cms-body th { @apply bg-base-300; }
 }
+
+/* Member-facing forms (sign up, log in, profile, passwords). Text boxes also need DaisyUI's "input". */
+@layer components {
+  .form-page { @apply mx-auto w-full max-w-md py-6; }
+  .page-title { @apply mb-4 text-3xl font-bold; }
+  .section-title { @apply mb-2 mt-8 text-xl font-semibold; }
+  .form-field { @apply mb-4 flex flex-col gap-1; }
+  .form-field > label { @apply font-medium; }
+}

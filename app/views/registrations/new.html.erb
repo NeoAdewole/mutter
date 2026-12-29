@@ -1,36 +1,37 @@
-<h1> Sign Up</h1>
+<div class="form-page">
+  <h1 class="page-title">Sign Up</h1>
 
-<%= form_with model: @user || User.new, url: registration_path do |form| %>
-  <%= render "shared/form_errors", form: form %>
-  <div class="col-auto mb-3">
-    <%= form.label :email, class: "form-label" %>
-    <%= form.email_field :email, class: "form-control", placeholder: "name@example.com" %>
-  </div>
-  <div class="col-auto mb-3">
-    <%= form.label :firstname, class: "form-label" %>
-    <%= form.text_field :firstname, class: "form-control" %>
-  </div>
-  <div class="col-auto mb-3">
-    <%= form.label :lastname, class: "form-label" %>
-    <%= form.text_field :lastname, class: "form-control" %>
-  </div>
-  <div class="col-auto mb-3">
-    <%= form.label :username, class: "form-label" %>
-    <%= form.text_field :username, class: "form-control" %>
-  </div>
-  <div class="col-auto mb-3">
-    <%= form.label :password, class: "form-label" %>
-    <%= form.password_field :password, class: "form-control", placeholder: "password" %>
-  </div>
-  <div class="col-auto mb-3">
-    <%= form.label :password_confirmation, class: "form-label" %>
-    <%= form.password_field :password_confirmation, class: "form-control", placeholder: "password" %>
-  </div>
-  <div class="col-auto">
-    <%= form.submit "Register", class: "btn btn-primary mb-3" %>
-  </div>
-<% end %>
+  <%= form_with model: @user || User.new, url: registration_path do |form| %>
+    <%= render "shared/form_errors", form: form %>
+    <div class="form-field">
+      <%= form.label :email %>
+      <%= form.email_field :email, class: "input w-full", placeholder: "name@example.com" %>
+    </div>
+    <div class="form-field">
+      <%= form.label :firstname %>
+      <%= form.text_field :firstname, class: "input w-full" %>
+    </div>
+    <div class="form-field">
+      <%= form.label :lastname %>
+      <%= form.text_field :lastname, class: "input w-full" %>
+    </div>
+    <div class="form-field">
+      <%= form.label :username %>
+      <%= form.text_field :username, class: "input w-full" %>
+    </div>
+    <div class="form-field">
+      <%= form.label :password %>
+      <%= form.password_field :password, class: "input w-full", placeholder: "password" %>
+    </div>
+    <div class="form-field">
+      <%= form.label :password_confirmation %>
+      <%= form.password_field :password_confirmation, class: "input w-full", placeholder: "password" %>
+    </div>
+    <div>
+      <%= form.submit "Register", class: "btn btn-primary" %>
+    </div>
+  <% end %>
   
-  <hr>
-  <%= render "shared/identity_providers", verb: "Sign Up" %>
-
+    <hr class="mt-6 border-base-content/20">
+    <%= render "shared/identity_providers", verb: "Sign Up" %>
+</div>

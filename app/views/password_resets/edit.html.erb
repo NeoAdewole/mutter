@@ -1,20 +1,22 @@
-<h1>Reset your password</h1>
+<div class="form-page">
+  <h1 class="page-title">Reset your password</h1>
 
-<%= form_with model: @user, url: password_reset_path(token: params[:token]) do |form| %>
-  <%= render "shared/form_errors", form: form%>
+  <%= form_with model: @user, url: password_reset_path(token: params[:token]) do |form| %>
+    <%= render "shared/form_errors", form: form%>
 
-  <div class="mb-3">
-    <%= form.label :password %>
-    <%= form.password_field :password, class: "form-control", placeholder: "password"  %>
-  </div>
+    <div class="form-field">
+      <%= form.label :password %>
+      <%= form.password_field :password, class: "input w-full", placeholder: "password"  %>
+    </div>
 
-  <div class="mb-3">
-    <%= form.label :password_confirmation %>
-    <%= form.password_field :password_confirmation, class: "form-control", placeholder: "password" %>
-  </div>
+    <div class="form-field">
+      <%= form.label :password_confirmation %>
+      <%= form.password_field :password_confirmation, class: "input w-full", placeholder: "password" %>
+    </div>
 
-  <div class="mb-3">
-    <%= form.submit "Reset Password", class: "btn btn-primary" %>
-  </div>
+    <div class="form-field">
+      <%= form.submit "Reset Password", class: "btn btn-primary" %>
+    </div>
 
-<% end %>
+  <% end %>
+</div>
