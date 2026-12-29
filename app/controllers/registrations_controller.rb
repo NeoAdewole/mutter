@@ -24,7 +24,7 @@ class RegistrationsController < ApplicationController
     if @user.update(update_params)
       redirect_to root_path, notice: 'Profile updated successfully.'
     else
-      render :new, status: :unprocessable_entity
+      render :edit, status: :unprocessable_entity
     end
   end
 
