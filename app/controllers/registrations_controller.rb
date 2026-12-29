@@ -28,9 +28,11 @@ class RegistrationsController < ApplicationController
     end
   end
 
+  # Deleting is irreversible, so it takes the username typed out, checked here rather than only in the browser.
   def destroy
-    @user = current_user
-    @user.destroy
+    return redirect_to(edit_registration_path, alert: 'To delete your account, type your username exactly as shown.') unless params[:confirm_username].to_s.strip.casecmp?(current_user.username.to_s)
+
+    current_user.destroy
     reset_session
     redirect_to root_path, notice: 'Account deleted successfully.'
   end
