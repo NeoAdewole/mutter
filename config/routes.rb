@@ -9,7 +9,7 @@ Rails.application.routes.draw do
   # The live chat used to be /streaming; /streaming is now the Streaming section's landing page.
   get 'streaming/live-chat', to: 'streaming#show', as: :live_chat
 
-  match '/auth/:provider/callback', to: 'sessions#create', via: %i[get post]
+  match '/auth/:provider/callback', to: 'sessions#omniauth', via: %i[get post]
   get '/auth/failure', to: 'omniauth_callbacks#failure'
   # OmniAuth answers /auth/<provider> itself for every provider with credentials; this catches the rest.
   match '/auth/:provider', to: 'omniauth_callbacks#unavailable', via: %i[get post], constraints: { provider: /[a-z0-9_]+/ }

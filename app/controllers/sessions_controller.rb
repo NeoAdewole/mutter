@@ -1,5 +1,7 @@
 class SessionsController < ApplicationController
-  skip_before_action :verify_authenticity_token, only: :create
+  # A provider sends people back without this site's token (OmniAuth guards that round trip itself).
+  # Only that address may skip the check: skipping it for the password form allows login CSRF.
+  skip_before_action :verify_authenticity_token, only: :omniauth
   # Admins must be able to sign in during maintenance mode to switch it off.
   skip_before_action :enforce_maintenance_mode
 
@@ -7,15 +9,19 @@ class SessionsController < ApplicationController
     @user = User.new
   end
 
+  # The password form.
   def create
-    if params[:user].present?
-      handle_password_login
-    elsif request.env['omniauth.auth']
-      connecting_provider? ? handle_provider_connection : handle_omniauth_login
-    else
-      # A callback address with nothing behind it (a provider that is not set up, or a replayed link).
-      redirect_to new_session_path, alert: 'Sign in could not be completed. Please try again.'
-    end
+    return refuse_incomplete_sign_in if params[:user].blank?
+
+    handle_password_login
+  end
+
+  # /auth/:provider/callback
+  def omniauth
+    # A callback address with nothing behind it (a provider that is not set up, or a replayed link).
+    return refuse_incomplete_sign_in unless request.env['omniauth.auth']
+
+    connecting_provider? ? handle_provider_connection : handle_omniauth_login
   end
 
   def destroy
@@ -24,6 +30,10 @@ class SessionsController < ApplicationController
   end
 
   private
+
+  def refuse_incomplete_sign_in
+    redirect_to new_session_path, alert: 'Sign in could not be completed. Please try again.'
+  end
 
   def handle_password_login
     email_or_username = params[:user][:email]
