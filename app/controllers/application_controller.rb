@@ -78,6 +78,13 @@ class ApplicationController < ActionController::Base
     destination.presence || root_path
   end
 
+  # For mail the request doesn't depend on: a mail server problem is logged, not shown as a crash.
+  def deliver_if_possible(message)
+    message.deliver_now
+  rescue StandardError => e
+    Rails.logger.error("Email delivery failed: #{e.class}: #{e.message}")
+  end
+
   def logout(_user)
     Current.user = nil
     reset_session

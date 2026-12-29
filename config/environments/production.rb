@@ -74,9 +74,11 @@ Rails.application.configure do
 
   config.action_mailer.perform_caching = false
 
-  # Ignore bad email addresses and do not raise email delivery errors.
-  # Set this to true and configure the email server for immediate delivery to raise delivery errors.
-  # config.action_mailer.raise_delivery_errors = false
+  # Where emailed links point and which server sends them (see config/mail_settings.rb). Delivery
+  # errors are raised, then logged by the code that sends, so a failure is visible without crashing.
+  config.action_mailer.default_url_options = MailSettings.url_options
+  smtp_settings = MailSettings.smtp
+  config.action_mailer.smtp_settings = smtp_settings if smtp_settings.any?
 
   # Enable locale fallbacks for I18n (makes lookups for any locale fall back to
   # the I18n.default_locale when a translation cannot be found).

@@ -7,7 +7,7 @@ class RegistrationsController < ApplicationController
     auth_hash = request.env['omniauth.auth']
     @user = User.new(registration_params)
     if @user.save
-      RegistrationMailer.with(user: @user).account_registered.deliver_now
+      deliver_if_possible RegistrationMailer.with(user: @user).account_registered
       login @user
       redirect_to root_path, notice: 'Account created successfully.'
     else

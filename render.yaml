@@ -17,5 +17,16 @@ services:
           property: connectionString
       - key: RAILS_MASTER_KEY
         sync: false
+      # Outgoing mail (see config/mail_settings.rb); enter the values in Render's dashboard.
+      - key: SMTP_ADDRESS
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_USERNAME
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: MAIL_FROM
+        sync: false
       - key: WEB_CONCURRENCY
         value: 2 # sensible default

@@ -7,7 +7,7 @@ class PasswordResetsController < ApplicationController
 
   def create
     @user = User.find_by(email: params[:email])
-    PasswordMailer.with(user: @user).password_reset.deliver_now if @user.present?
+    deliver_if_possible(PasswordMailer.with(user: @user).password_reset) if @user.present?
 
     redirect_to root_path, notice: 'Check your email to reset your password.'
   end
