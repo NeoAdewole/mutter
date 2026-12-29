@@ -5,8 +5,6 @@ RSpec.describe User, type: :model do
 
   describe 'associations' do
     it { is_expected.to have_many(:identities).dependent(:destroy) }
-    it { is_expected.to have_many(:twitter_accounts).dependent(:destroy) }
-    it { is_expected.to have_many(:tweets).dependent(:destroy) }
   end
 
   describe 'validations' do

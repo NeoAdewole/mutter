@@ -113,29 +113,15 @@ RSpec.describe 'Site navigation', type: :request do
     end
   end
 
-  describe 'Twitter Accounts and Tweets (built-in sub pages of Community)' do
-    before { get root_path }
-
-    it 'are in the Community dropdown and drawer, and no longer top-level' do
-      menu = desktop_item('Community').at_css('ul')
-      expect(menu.css('a').map { |a| [a.text.strip, a['href']] }).to eq(
-        [['Twitter Accounts', twitter_accounts_path], %w[Tweets /tweets]]
-      )
-      expect(drawer_item('Community').css("ul a[href='#{tweets_path}']")).not_to be_empty
-      expect(desktop.css(".navbar-center > ul > li > a[href='#{tweets_path}']")).to be_empty
-    end
-
-    it 'come before any published Community pages' do
-      create(:page, :published, section: 'community', title: 'Rules')
-      get root_path
-      labels = desktop_item('Community').css('ul > li > a').map { |a| a.text.strip }
-      expect(labels).to eq(['Twitter Accounts', 'Tweets', 'Rules'])
-    end
-
-    it 'are also listed on the Community landing page' do
+  describe 'the retired Twitter pages' do
+    it 'are gone from the menus, the Community page and the routes' do
       get '/community'
-      expect(html.css("[data-section-pages] a[href='#{twitter_accounts_path}']")).not_to be_empty
-      expect(html.css("[data-section-pages] a[href='#{tweets_path}']")).not_to be_empty
+      expect(response.body).not_to include('/tweets', '/twitter_accounts')
+
+      %w[/tweets /twitter_accounts].each do |path|
+        get path
+        expect(response).to have_http_status(:not_found)
+      end
     end
   end
 

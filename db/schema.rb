@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 20_261_118_110_200) do
+ActiveRecord::Schema[7.2].define(version: 20_261_229_120_000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension 'plpgsql'
 
@@ -99,30 +99,6 @@ ActiveRecord::Schema[7.2].define(version: 20_261_118_110_200) do
     t.index ['key'], name: 'index_site_settings_on_key', unique: true
   end
 
-  create_table 'tweets', force: :cascade do |t|
-    t.bigint 'user_id', null: false
-    t.bigint 'twitter_account_id', null: false
-    t.text 'body'
-    t.datetime 'publish_at'
-    t.string 'tweet_id'
-    t.datetime 'created_at', null: false
-    t.datetime 'updated_at', null: false
-    t.index ['twitter_account_id'], name: 'index_tweets_on_twitter_account_id'
-    t.index ['user_id'], name: 'index_tweets_on_user_id'
-  end
-
-  create_table 'twitter_accounts', force: :cascade do |t|
-    t.bigint 'user_id', null: false
-    t.string 'name'
-    t.string 'username'
-    t.string 'image'
-    t.string 'token'
-    t.string 'secret'
-    t.datetime 'created_at', null: false
-    t.datetime 'updated_at', null: false
-    t.index ['user_id'], name: 'index_twitter_accounts_on_user_id'
-  end
-
   create_table 'users', force: :cascade do |t|
     t.string 'email'
     t.string 'password_digest'
@@ -148,7 +124,4 @@ ActiveRecord::Schema[7.2].define(version: 20_261_118_110_200) do
   add_foreign_key 'identities', 'users'
   add_foreign_key 'page_blocks', 'pages', on_delete: :cascade
   add_foreign_key 'pages', 'pages', column: 'parent_id'
-  add_foreign_key 'tweets', 'twitter_accounts'
-  add_foreign_key 'tweets', 'users'
-  add_foreign_key 'twitter_accounts', 'users'
 end

@@ -29,8 +29,6 @@
         <dt class="text-base-content/70">Sign-ins</dt><dd><%= @user.sign_in_count %></dd>
         <dt class="text-base-content/70">Password</dt><dd><%= @user.password_set? ? "Set" : "Not set (signs in with a provider)" %></dd>
         <dt class="text-base-content/70">Home page stream</dt><dd><%= @user.show_stream_on_homepage? ? "Shown when live" : "Opted out" %></dd>
-        <dt class="text-base-content/70">Twitter accounts</dt><dd><%= @user.twitter_accounts.count %></dd>
-        <dt class="text-base-content/70">Tweets</dt><dd><%= @user.tweets.count %></dd>
       </dl>
     </section>
 
@@ -123,7 +121,7 @@
     <section class="mt-8 rounded-box border border-error/40 p-4" aria-labelledby="danger-heading">
       <h2 id="danger-heading" class="text-xl font-semibold text-error">Delete this user</h2>
       <p class="mt-1 text-sm">
-        Permanently removes the account, its linked accounts, Twitter accounts and tweets. This can't be undone.
+        Permanently removes the account, its linked accounts. This can't be undone.
         If you only want to stop them signing in, suspend them instead.
       </p>
       <%= button_to "Delete #{@user.username}", admin_user_path(@user), method: :delete, class: "btn btn-sm btn-error mt-3",

@@ -365,12 +365,9 @@ RSpec.describe 'Admin user management', type: :request do
 
     it 'deletes the user and everything that belongs to them, and keeps a record of who they were' do
       create(:identity, user: user, provider: 'github', uuid: 'g')
-      account = create(:twitter_account, user: user)
-      create(:tweet, user: user, twitter_account: account)
 
       expect { delete admin_user_path(user) }
         .to change(User, :count).by(-1).and change(Identity, :count).by(-1)
-        .and change(TwitterAccount, :count).by(-1).and change(Tweet, :count).by(-1)
 
       expect(response).to redirect_to(admin_users_path)
       expect(latest_audit).to have_attributes(action: 'user.deleted', actor: admin, target_label: 'goner <goner@example.com>')

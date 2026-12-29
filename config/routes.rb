@@ -16,8 +16,6 @@ Rails.application.routes.draw do
 
   resource :session
   resource :registration
-  resources :twitter_accounts, only: %i[index create destroy]
-  resources :tweets, only: %i[index new create]
   resources :identities, only: [:destroy]
 
   resource :password_reset

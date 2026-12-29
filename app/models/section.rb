@@ -23,11 +23,10 @@ class Section
 
   # Features that existed before the CMS and are not stored as pages. They
   # appear first in their section's menu and landing page. `route` names a
-  # route helper; both are login-gated by their own controllers.
+  # route helper; each is login-gated by its own controller.
   BuiltIn = Struct.new(:label, :route)
   BUILT_INS = {
-    'streaming' => [BuiltIn.new('Live chat', :live_chat_path)],
-    'community' => [BuiltIn.new('Twitter Accounts', :twitter_accounts_path), BuiltIn.new('Tweets', :tweets_path)]
+    'streaming' => [BuiltIn.new('Live chat', :live_chat_path)]
   }.freeze
 
   def self.all

@@ -68,7 +68,7 @@ module Admin
     def destroy
       @user.destroy!
       audit 'user.deleted', target: @user
-      redirect_to admin_users_path, notice: "Deleted #{@user.username}, along with their linked accounts and tweets."
+      redirect_to admin_users_path, notice: "Deleted #{@user.username}, along with their linked accounts."
     end
 
     def send_password_reset

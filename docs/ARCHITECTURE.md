@@ -11,7 +11,6 @@ One screen per area: what it does, the rules that are easy to break, and where t
 | `/streaming`, `/content`, `/gaming`, `/community` | `SectionsController#show` | the section's landing `Page` (`SitePages`) plus the section's top-level pages and built-in features |
 | `/<section>/<path>` | `PagesController#show` | `Page` rows (CMS) |
 | `/streaming/live-chat` | `StreamingController#show` | built-in, login required |
-| `/twitter_accounts`, `/tweets` | their controllers | built-in, login required |
 | `/admin/...` | `Admin::*Controller` | see Admin |
 
 The CMS routes are last in `config/routes.rb` because they claim everything beneath the four section names. Put new fixed routes above them.
@@ -60,7 +59,7 @@ The CMS routes are last in `config/routes.rb` because they claim everything bene
 
 ## Data
 
-Postgres. Main tables: `users`, `identities`, `pages`, `page_blocks`, `block_items`, `site_settings`, `audit_logs`, `tweets`, `twitter_accounts`. Cascades: deleting a page deletes its blocks and items; deleting a featured page nullifies `block_items.featured_page_id`.
+Postgres. Main tables: `users`, `identities`, `pages`, `page_blocks`, `block_items`, `site_settings`, `audit_logs`. Cascades: deleting a page deletes its blocks and items; deleting a featured page nullifies `block_items.featured_page_id`.
 
 ## Deploy
 

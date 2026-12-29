@@ -72,7 +72,7 @@ Site layouts change from time to time. If a label below no longer matches, the i
 1. <https://developer.x.com/en/portal/dashboard>: create a Project and an App.
 2. App → **User authentication settings → Set up**: turn on **OAuth 2.0**; type **Web App, Automated App or Bot** (a confidential client); callback URI `<site>/auth/twitter2/callback`; website URL: your site.
 3. **Keys and tokens → OAuth 2.0 Client ID and Client Secret.** (Not the "API key" or the bearer token.)
-4. Scopes requested: `tweet.read users.read bookmark.read offline.access`. Signing in only needs `users.read`; the rest are for the Tweets features and need an X API access level that allows them.
+4. Scopes requested: `tweet.read users.read bookmark.read offline.access`. Signing in only needs `users.read`; the rest were for the removed Tweets pages and can be dropped when Twitter is turned back on.
 5. **Twitter never gives an email address.** A person who signs up this way is taken to their profile to add one, once.
 
 ### Google
