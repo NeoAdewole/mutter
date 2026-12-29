@@ -1,4 +1,7 @@
 class PasswordResetsController < ApplicationController
+  include AttemptLimited
+
+  limit_attempts to: 5, within: 10.minutes, only: :create, back_to: :new_password_reset_path
   skip_before_action :enforce_maintenance_mode # an admin locked out during maintenance still needs this
   def new; end
 

@@ -1,4 +1,7 @@
 class SessionsController < ApplicationController
+  include AttemptLimited
+
+  limit_attempts to: 10, within: 3.minutes, only: :create, back_to: :new_session_path
   # A provider sends people back without this site's token (OmniAuth guards that round trip itself).
   # Only that address may skip the check: skipping it for the password form allows login CSRF.
   skip_before_action :verify_authenticity_token, only: :omniauth
