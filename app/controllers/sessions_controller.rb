@@ -42,8 +42,7 @@ class SessionsController < ApplicationController
     if @user&.authenticate(params[:user][:password])
       return refuse_suspended_login(@user) if @user.suspended?
 
-      login(@user)
-      redirect_to about_path, notice: 'Signed in!'
+      redirect_to login(@user), notice: 'Signed in!'
     else
       redirect_to new_session_path, alert: 'Invalid email/username or password.'
     end
@@ -60,7 +59,7 @@ class SessionsController < ApplicationController
     return refuse_suspended_login(user) if user.suspended?
 
     newly_created = user.previously_new_record?
-    login(user)
+    destination = login(user)
     provider_name = Identity.label_for(auth.provider)
 
     # Asked until they give a real address (Twitter never sends one), then not again on later sign-ins.
@@ -68,11 +67,11 @@ class SessionsController < ApplicationController
       redirect_to edit_registration_path,
                   notice: "Signed in with #{provider_name}. Please add an email address to finish setting up your account."
     elsif newly_created
-      redirect_to about_path,
+      redirect_to destination,
                   notice: "Welcome! Your account was created using #{provider_name}. " \
                           'You can add a password any time from your account page to also sign in with email and password.'
     else
-      redirect_to about_path, notice: "Welcome back! Signed in with #{provider_name}."
+      redirect_to destination, notice: "Welcome back! Signed in with #{provider_name}."
     end
   end
 

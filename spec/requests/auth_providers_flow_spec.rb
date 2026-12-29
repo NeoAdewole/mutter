@@ -61,7 +61,7 @@ RSpec.describe 'Signing in with each provider', type: :request do
         user = User.last
         if shape[:email]
           expect(user.email).to eq(shape[:email])
-          expect(response).to redirect_to(about_path)
+          expect(response).to redirect_to(root_path)
           expect(flash[:notice]).to include('Welcome').and include(Identity.label_for(provider))
         else
           expect(user).to be_placeholder_email

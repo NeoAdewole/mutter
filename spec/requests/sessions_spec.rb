@@ -19,7 +19,7 @@ RSpec.describe 'Sessions (log in)', type: :request do
 
     it 'logs in with valid credentials' do
       post session_path, params: { user: { email: 'alice@example.com', password: 'password123' } }
-      expect(response).to redirect_to(about_path)
+      expect(response).to redirect_to(root_path)
       expect(flash[:notice]).to eq('Signed in!')
       expect(session[:user_id]).to eq(user.id)
     end
