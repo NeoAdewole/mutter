@@ -51,12 +51,9 @@
         <div class="navbar-end">
           <% if user_signed_in? %>
             <div class="dropdown dropdown-end">
-              <div tabindex="0" role="button" class="btn btn-ghost btn-circle avatar">
-                <div class="w-10 rounded-full">
-                  <img
-                    alt="User menu"
-                    src="https://img.daisyui.com/images/stock/photo-1534528741775-53994a69daeb.webp" />
-                </div>
+              <div tabindex="0" role="button" class="btn btn-circle btn-neutral font-semibold"
+                   aria-label="Account menu" data-account-menu>
+                <%= initials(current_user) %>
               </div>
               <ul
                 tabindex="0"

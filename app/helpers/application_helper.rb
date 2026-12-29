@@ -13,6 +13,12 @@ module ApplicationHelper
     providers
   end
 
+  # Stands in for a profile picture: "SR" for Sam Rivera, else the first letter of the username.
+  def initials(user)
+    letters = [user.firstname, user.lastname].compact_blank.map { |name| name.strip.first }.join
+    (letters.presence || user.username.to_s.first.to_s).upcase
+  end
+
   # The subset that can be used to sign in or sign up (YouTube is connect-only).
   def sign_in_providers
     identity_providers.reject { |provider| Identity::CONNECT_ONLY_PROVIDERS.include?(provider[:key]) }
