@@ -22,4 +22,15 @@ RSpec.describe 'Navbar avatar and footer links', type: :request do
       expect(html.at_css('[data-account-menu]').text.strip).to eq('N')
     end
   end
+
+  describe 'the footer' do
+    it 'links only to full addresses, so none of them lands back on Mutter' do
+      get root_path
+
+      hrefs = html.css('footer a').map { |link| link['href'] }
+      expect(hrefs).to include('https://discord.gg/kg277Gckwa')
+      expect(hrefs).to all(start_with('https://'))
+      expect(html.css('footer a[target="_blank"]').map { |link| link['rel'] }).to all(eq('noopener'))
+    end
+  end
 end
