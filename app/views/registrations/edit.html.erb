@@ -1,4 +1,5 @@
 <div class="form-page">
+  <%= render "shared/account_tabs", current: edit_registration_path %>
   <h1 class="page-title">Update profile</h1>
 
   <%= form_with model: @user, url: registration_path do |form| %>
@@ -29,7 +30,7 @@
       <div>
         <%= form.label :show_stream_on_homepage, "Show my stream on the home page when I'm live", class: "font-medium" %>
         <p class="text-sm text-gray-400">
-          If you've connected Twitch, your stream can be featured in the home page carousel while you're live.
+          If you've <%= link_to "connected Twitch", connections_path, class: "link" %>, your stream can be featured in the home page carousel while you're live.
           Turn this off to keep it out of the carousel (it doesn't affect your Streaming page).
         </p>
       </div>
@@ -39,50 +40,6 @@
       <%= link_to "Cancel", :root, class: "btn btn-ghost" %>
       <%= form.submit "Update", class: "btn btn-primary" %>
     </div>
-  <% end %>
-
-  <h2 class="section-title">Connected Accounts</h2>
-  <% if @identities.any? %>
-    <ul>
-      <% @identities.each do |identity| %>
-        <li>
-          <%# Each connection shows its own handle on its own service; these can all differ from
-              each other and from the Mutter username above. %>
-          <strong><%= Identity.label_for(identity.provider) %></strong>
-          <% if identity.profile_url %>
-            <%= link_to identity.username, identity.profile_url, target: "_blank", rel: "noopener noreferrer", class: "underline" %>
-          <% elsif identity.username.present? %>
-            <%= identity.username %>
-          <% end %>
-          connected <%= identity.created_at.strftime("%b %-d, %Y") %>
-          <%= button_to "Disconnect", identity_path(identity), method: :delete, class: "link",
-                        form: { class: "inline", data: { turbo_confirm: "Are you sure you want to disconnect this account?" } },
-                        aria: { label: "Disconnect #{Identity.label_for(identity.provider)}" } %>
-        </li>
-      <% end %>
-    </ul>
-  <% else %>
-    <p>No connected accounts.</p>
-  <% end %>
-
-  <% connected_provider_keys = @identities.map(&:provider) %>
-  <% connectable_providers = identity_providers.reject { |provider| connected_provider_keys.include?(provider[:key]) } %>
-  <% if connectable_providers.any? %>
-    <h2 class="section-title">Connect another provider</h2>
-    <div class="my-4 flex flex-wrap gap-2">
-      <% connectable_providers.each do |provider| %>
-        <div>
-          <%= button_to "Connect #{provider[:label]}", "/auth/#{provider[:key]}?connect=true",
-                         method: :post, data: { turbo: 'false' }, class: 'btn btn-secondary' %>
-        </div>
-      <% end %>
-    </div>
-    <% if connectable_providers.any? { |provider| provider[:key] == "youtube" } %>
-      <p class="text-sm text-gray-400">
-        YouTube is connected separately from signing in with Google. It only asks Google for read-only
-        access to your channel's name, and can't be used to sign in.
-      </p>
-    <% end %>
   <% end %>
 
   <section class="mt-10 rounded-box border border-error p-4" aria-labelledby="delete-account-heading">

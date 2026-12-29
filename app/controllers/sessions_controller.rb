@@ -82,7 +82,7 @@ class SessionsController < ApplicationController
   end
 
   # A signed-in user clicking "Connect" for another provider from their
-  # profile page (see registrations/edit) -- links that identity to their
+  # connected accounts (see identities/index) -- links that identity to their
   # CURRENT account rather than the usual find-or-create-and-log-in behavior,
   # and never touches who's logged in.
   def handle_provider_connection
@@ -116,6 +116,6 @@ class SessionsController < ApplicationController
   # Pages that offer a Connect button can ask to be returned to (?return=streaming).
   # Only these known destinations are honored, so the param can't be an open redirect.
   def connection_return_path
-    { 'streaming' => live_chat_path }.fetch(request.env['omniauth.params'].to_h['return'], edit_registration_path)
+    { 'streaming' => live_chat_path }.fetch(request.env['omniauth.params'].to_h['return'], connections_path)
   end
 end

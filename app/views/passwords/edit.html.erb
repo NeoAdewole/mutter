@@ -1,6 +1,7 @@
 <% adding_password = !current_user.password_set? %>
 
 <div class="form-page">
+  <%= render "shared/account_tabs", current: edit_password_path %>
   <h1 class="page-title"><%= adding_password ? "Add a Password" : "Change Password" %></h1>
 
   <% if adding_password %>

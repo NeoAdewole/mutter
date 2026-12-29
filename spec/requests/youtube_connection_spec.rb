@@ -72,7 +72,7 @@ RSpec.describe 'Google sign-in vs. connecting YouTube', type: :request do
       expect { get '/auth/youtube/callback' }.not_to change(User, :count)
 
       expect(response).to redirect_to(new_session_path)
-      expect(flash[:alert]).to match(/youtube/i).and match(/profile/i)
+      expect(flash[:alert]).to match(/youtube/i).and match(/Connected accounts/)
       expect(session[:user_id]).to be_nil
     end
 
@@ -94,11 +94,11 @@ RSpec.describe 'Google sign-in vs. connecting YouTube', type: :request do
     end
   end
 
-  describe 'the profile page' do
+  describe 'the connected accounts page' do
     before { sign_in }
 
     it 'offers Connect YouTube separately from Connect Google, and says what it asks for' do
-      get edit_registration_path
+      get connections_path
 
       page = Nokogiri::HTML(response.body)
       expect(page.at_css('form[action="/auth/youtube?connect=true"]')).to be_present
@@ -111,7 +111,7 @@ RSpec.describe 'Google sign-in vs. connecting YouTube', type: :request do
       create(:identity, user: user, provider: 'youtube', uuid: 'y-1', username: 'MassMutter')
       create(:identity, user: user, provider: 'github', uuid: 'gh-1', username: nil)
 
-      get edit_registration_path
+      get connections_path
 
       page = Nokogiri::HTML(response.body)
       items = page.css('li').select { |li| li.text.include?('connected') }.to_h { |li| [li.text[/Twitch|YouTube|GitHub/], li] }
@@ -126,7 +126,7 @@ RSpec.describe 'Google sign-in vs. connecting YouTube', type: :request do
       create(:identity, user: user, provider: 'twitter2', uuid: 'tw2-1', username: 'x_user')
       create(:identity, user: user, provider: 'google_oauth2', uuid: 'g-1')
 
-      get edit_registration_path
+      get connections_path
 
       expect(response.body).not_to include('Twitter2')
       expect(response.body).not_to include('Google_oauth2')

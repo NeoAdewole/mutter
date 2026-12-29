@@ -3,7 +3,7 @@ module ApplicationHelper
   # so the sessions and registrations views can't drift out of sync with
   # config/initializers/omniauth.rb: both read AuthProviders. A provider with
   # no credentials is not registered, so it is not offered either.
-  # Every provider that can be connected from the profile page.
+  # Every provider that can be connected on the Connected accounts tab.
   def identity_providers
     providers = AuthProviders.configured.map { |provider| { key: provider.key, label: provider.label } }
 

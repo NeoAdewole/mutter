@@ -1,0 +1,47 @@
+<div class="form-page">
+  <%= render "shared/account_tabs", current: connections_path %>
+  <h1 class="page-title">Connected accounts</h1>
+
+  <% if @identities.any? %>
+    <ul class="flex flex-col gap-3">
+      <% @identities.each do |identity| %>
+        <li class="flex flex-wrap items-center justify-between gap-2 rounded-box border border-base-content/20 p-3">
+          <%# Each connection shows its own handle on its own service; these can all differ from
+              each other and from the Mutter username. %>
+          <div>
+            <strong><%= Identity.label_for(identity.provider) %></strong>
+            <% if identity.profile_url %>
+              <%= link_to identity.username, identity.profile_url, target: "_blank", rel: "noopener noreferrer", class: "link" %>
+            <% elsif identity.username.present? %>
+              <%= identity.username %>
+            <% end %>
+            <p class="text-sm text-base-content/70">connected <%= identity.created_at.strftime("%b %-d, %Y") %></p>
+          </div>
+          <%= button_to "Disconnect", identity_path(identity), method: :delete, class: "btn btn-sm btn-outline",
+                        form: { data: { turbo_confirm: "Are you sure you want to disconnect this account?" } },
+                        aria: { label: "Disconnect #{Identity.label_for(identity.provider)}" } %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p>No connected accounts.</p>
+  <% end %>
+
+  <% connected_provider_keys = @identities.map(&:provider) %>
+  <% connectable_providers = identity_providers.reject { |provider| connected_provider_keys.include?(provider[:key]) } %>
+  <% if connectable_providers.any? %>
+    <h2 class="section-title">Connect another provider</h2>
+    <div class="my-4 flex flex-wrap gap-2">
+      <% connectable_providers.each do |provider| %>
+        <%= button_to "Connect #{provider[:label]}", "/auth/#{provider[:key]}?connect=true",
+                       method: :post, data: { turbo: 'false' }, class: 'btn btn-secondary' %>
+      <% end %>
+    </div>
+    <% if connectable_providers.any? { |provider| provider[:key] == "youtube" } %>
+      <p class="text-sm text-base-content/70">
+        YouTube is connected separately from signing in with Google. It only asks Google for read-only
+        access to your channel's name, and can't be used to sign in.
+      </p>
+    <% end %>
+  <% end %>
+</div>

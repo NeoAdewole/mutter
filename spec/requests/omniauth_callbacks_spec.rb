@@ -11,7 +11,7 @@ RSpec.describe 'OmniAuth failures', type: :request do
     expect(flash[:alert]).to match(/authentic/i)
   end
 
-  it 'sends an already signed-in user back to their profile instead of logging them out' do
+  it 'sends an already signed-in user back to their connected accounts instead of logging them out' do
     user = create(:user)
     post session_path, params: { user: { email: user.email, password: 'password123' } }
 
@@ -19,7 +19,7 @@ RSpec.describe 'OmniAuth failures', type: :request do
     get '/auth/developer/callback'
     follow_redirect!
 
-    expect(response).to redirect_to(edit_registration_path)
+    expect(response).to redirect_to(connections_path)
     expect(session[:user_id]).to eq(user.id)
   end
 end

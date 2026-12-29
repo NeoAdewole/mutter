@@ -127,7 +127,7 @@ RSpec.describe 'Signing in with each provider', type: :request do
     end
   end
 
-  describe 'disconnecting a connected account from the profile page' do
+  describe 'disconnecting a connected account from the connected accounts page' do
     let(:user) { create(:user) }
 
     before { sign_in_as(user) }
@@ -135,7 +135,7 @@ RSpec.describe 'Signing in with each provider', type: :request do
     it 'offers a button for each connected account' do
       identity = create(:identity, user: user, provider: 'github', username: 'octocat')
 
-      get edit_registration_path
+      get connections_path
 
       expect(html.at_css("form[action='#{identity_path(identity)}'] button, form[action='#{identity_path(identity)}'] input[type=submit]")).to be_present
     end
@@ -145,7 +145,7 @@ RSpec.describe 'Signing in with each provider', type: :request do
 
       expect { delete identity_path(identity) }.to change(Identity, :count).by(-1)
 
-      expect(response).to redirect_to(edit_registration_path)
+      expect(response).to redirect_to(connections_path)
       expect(flash[:notice]).to eq('Disconnected your Twitch account.')
     end
 
@@ -220,7 +220,7 @@ RSpec.describe 'Signing in with each provider', type: :request do
 
       get '/auth/unknown_service'
 
-      expect(response).to redirect_to(edit_registration_path)
+      expect(response).to redirect_to(connections_path)
     end
 
     it 'has nothing to do for a callback that nothing started' do

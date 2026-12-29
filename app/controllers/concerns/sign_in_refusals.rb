@@ -15,7 +15,7 @@ module SignInRefusals
 
   def refuse_unproven_email(auth)
     refuse_sign_in 'An account already uses that email address. Sign in the way you did before ' \
-                   "(or reset its password), then connect #{Identity.label_for(auth.provider)} from your profile page."
+                   "(or reset its password), then connect #{Identity.label_for(auth.provider)} from Connected accounts."
   end
 
   def refuse_new_account
@@ -25,7 +25,7 @@ module SignInRefusals
   # YouTube (and any other connect-only provider) must never create or log in an account.
   def refuse_connect_only_login(auth)
     refuse_sign_in "#{Identity.label_for(auth.provider)} can only be connected to an account you're already signed in to. " \
-                   'Sign in first, then connect it from your profile page.'
+                   'Sign in first, then connect it under Connected accounts.'
   end
 
   def refuse_sign_in(message)

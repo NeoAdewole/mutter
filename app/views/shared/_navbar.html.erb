@@ -59,6 +59,7 @@
                 tabindex="0"
                 class="dropdown-content menu menu-sm bg-base-100 rounded-box z-10 mt-3 w-52 p-2 shadow">
                 <li><%= link_to (Current.user.username || "Profile"), edit_registration_path %></li>
+                <li><%= link_to "Connected accounts", connections_path %></li>
                 <li><%= link_to (Current.user.password_set? ? "Change password" : "Add password"), edit_password_path %></li>
                 <li><%= button_to "Log out", session_path, method: :delete %></li>
               </ul>

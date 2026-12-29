@@ -1,0 +1,7 @@
+<%# The pages of the account area. %>
+<nav aria-label="Account" class="tabs tabs-border mb-6">
+  <% [["Profile", edit_registration_path], ["Password", edit_password_path], ["Connected accounts", connections_path]].each do |label, path| %>
+    <% current = local_assigns.fetch(:current) == path %>
+    <%= link_to label, path, class: ["tab", ("tab-active" if current)], aria: { current: ("page" if current) } %>
+  <% end %>
+</nav>

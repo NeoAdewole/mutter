@@ -21,6 +21,6 @@ class OmniauthCallbacksController < ApplicationController
   private
 
   def return_destination
-    user_signed_in? ? edit_registration_path : new_session_path
+    user_signed_in? ? connections_path : new_session_path
   end
 end

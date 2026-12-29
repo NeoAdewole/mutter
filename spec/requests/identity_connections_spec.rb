@@ -48,7 +48,7 @@ RSpec.describe 'Connecting an identity provider to an existing, logged-in accoun
     expect(response).to redirect_to(live_chat_path)
 
     start_connect_flow(uid: 'dev-uid-return-2', return_to: 'https://evil.example')
-    expect(response).to redirect_to(edit_registration_path)
+    expect(response).to redirect_to(connections_path)
   end
 
   it 'is idempotent when reconnecting a provider identity already linked to the same account' do
@@ -89,13 +89,13 @@ RSpec.describe 'Connecting an identity provider to an existing, logged-in accoun
     expect(response).to redirect_to(new_session_path)
   end
 
-  describe 'GET /registration/edit' do
+  describe 'GET /connections' do
     it 'offers a connect button for every provider not yet linked, and none for ones already linked' do
       user = create(:user)
       create(:identity, user: user, provider: 'github', uuid: 'gh-1')
       post session_path, params: { user: { email: user.email, password: 'password123' } }
 
-      get edit_registration_path
+      get connections_path
 
       expect(response.body).to include('/auth/google_oauth2?connect=true')
       expect(response.body).not_to include('/auth/github?connect=true')
@@ -106,7 +106,7 @@ RSpec.describe 'Connecting an identity provider to an existing, logged-in accoun
       identity = create(:identity, user: user, provider: 'github', uuid: 'gh-1', created_at: Time.zone.local(2026, 1, 5))
       post session_path, params: { user: { email: user.email, password: 'password123' } }
 
-      get edit_registration_path
+      get connections_path
 
       expect(response.body).not_to match(/#&lt;Identity/)
       expect(response.body).not_to include(identity.to_s)
