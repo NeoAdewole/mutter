@@ -35,7 +35,7 @@ Two consequences:
 | Gap | Today | Needed |
 |---|---|---|
 | Access tokens | `identities` stores none; `twitter_accounts` stores them as plain text | Encrypted storage (Active Record Encryption) and token refresh |
-| Background jobs | No queue backend | Solid Queue (uses Postgres, no Redis), plus a process that runs it in production |
+| Background jobs | No queue backend | Solid Queue (uses Postgres, no Redis), run inside Puma at first |
 | Uploads | Active Storage not installed; production is set to local disk | Active Storage on object storage (S3, R2 or similar). Render's disk is wiped on deploy. |
 | Hosting | `render.yaml` has a free database; the CI deploy job has a placeholder service id | A public HTTPS domain, a database that persists, an always-on worker |
 | Old Tweets pages | Posts can be "scheduled" but nothing sends them; no way to add an account | Replace with Chorus |
@@ -54,7 +54,13 @@ Sign-in and publishing stay **separate**. Signing in with Google should not ask 
 
 One adapter per platform (`app/services/social/bluesky.rb` and so on) behind a single list, like `AuthProviders`. Each adapter declares what it can do (caption length, media types and sizes, can publish, can read) and implements `connect`, `publish`, `fetch_posts`, `refresh`, `disconnect`. The composer and feed read those declarations, so adding a platform does not mean changing screens.
 
+A post's overall status is worked out from its targets, not stored. There is one **Connections** page for every outside account, showing what each does (sign in, chat, publish), with separate consent for each use.
+
 Rules from the start:
+- The record key for a send is chosen before sending, so a retry cannot post twice.
+- A Mastodon server address typed by a member must be a public HTTPS host.
+- The Bluesky app password is exchanged for a session token and not stored.
+- Solid Queue runs inside Puma at first; screens poll for status (no Redis, no separate worker).
 - Tokens are encrypted, filtered from logs, never shown (admins included), and deleted on disconnect along with that account's feed items.
 - A publish is never retried blindly: if the outcome is unknown, check the platform or ask the member, so nothing is posted twice.
 - A suspended member's scheduled posts do not send.
@@ -67,18 +73,19 @@ Each ships something a member can use and ends with `bin/check` green. S = an ho
 
 | # | Increment | Done when | Size |
 |---|---|---|---|
-| 1 | **Chorus page and first connection** (Bluesky): `social_accounts`, encryption, connect / list / disconnect | A real Bluesky account connects and disconnects | M |
-| 2 | **Text post, send now**: `posts`, `post_targets`, Solid Queue, per-target status | A post written in Mutter appears on Bluesky; a failure says why | M |
-| 3 | **Feed**: `feed_items`, sync job, refresh button, paging, filter by account | Posts made in and outside Mutter both show, once each | M |
-| 4 | **Second platform** (Mastodon): proves the adapter design | One post goes to two networks; one can fail alone | M |
-| 5 | **Images**: Active Storage, object storage, limits per platform, alt text | An image post works on both | L |
-| 6 | **Drafts, per-platform captions, scheduling**; remove the old Tweets and Twitter Accounts pages | A scheduled post sends on time and can be cancelled | M |
-| 7 | **Video and audio**: direct-to-storage upload, progress, format checks, audio-to-video if chosen | A video post works end to end | L |
+| 0 | **Fix-ups** from `DESIGN_REVIEW.md`: delete confirmation, email linking, login CSRF, form styling, remove the Tweets pages, sign-in destination | Each has a spec, and the forms are usable | M to L |
+| 1 | **Connections page and first platform** (Bluesky): `social_accounts`, encryption, connect / list / disconnect | A real Bluesky account connects and disconnects | M |
+| 2 | **Compose, save draft, send now** (text): `posts`, `post_targets`, Solid Queue, character count, per-target status and retry; Chorus in the navbar | A draft can be reopened and sent; a failure says why; a retry cannot post twice | M |
+| 3 | **Feed**: `feed_items` (written on send, so it shows at once), sync job, refresh, paging, filter by account | Posts made in and outside Mutter both show, once each | M |
+| 4 | **Images** on local disk: Active Storage, limits per platform, alt text, preview | An image post works on Bluesky | M |
+| 5 | **Second platform** (Mastodon): proves the adapter design | One post with an image goes to two networks; one can fail alone | M |
+| 6 | **Scheduling and per-platform captions** | A scheduled post sends on time and can be cancelled | M |
+| 7 | **Video and audio**: object storage, direct upload, progress, format checks, audio-to-video if chosen | A video post works end to end | L |
 | 8 | **YouTube** | Upload and own uploads in the feed | M |
 | 9 | **Threads, then Instagram and Facebook Pages** | Works for tester accounts; public after review | L |
 | 10 | **LinkedIn, TikTok, X**, in whatever order members need | Per platform | M each |
 
-Increments 1 to 4 need no app review, no payment and no upload storage, and give a working version of all three features (text only).
+Increments 1 to 5 need no app review and no payment, and give a working version of all three features, with images, on two platforms. Object storage is needed once the app is deployed.
 
 ## Start early, outside the code
 

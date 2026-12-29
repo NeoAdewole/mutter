@@ -15,7 +15,7 @@ Sizes: S (an hour or less), M (a session), L (needs a design conversation first)
 
 ## Content features (Chorus)
 
-- [ ] Connected social profiles, cross-posting with media, and one feed of a member's posts. Ten increments, platform limits and open decisions in `docs/CONTENT_PLAN.md`. Start with increment 1 (M).
+- [ ] Connected social profiles, cross-posting with media, and one feed of a member's posts. Increments, platform limits and open decisions in `docs/CONTENT_PLAN.md`. Start with increment 0, the fix-ups in `docs/DESIGN_REVIEW.md` (three are security or data-loss problems).
 
 ## Page builder
 
