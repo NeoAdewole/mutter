@@ -1,6 +1,6 @@
 # Plan: connected profiles, cross-posting and a unified feed ("Chorus")
 
-Drafted 2026-12-27. **Nothing here is built yet.** "Chorus" is taken to be the name of this whole area: a member's connected profiles, composer and feed.
+Drafted 2026-12-27. **No Chorus feature is built yet**; the preparatory fix-ups (increment 0) are done. "Chorus" is taken to be the name of this whole area: a member's connected profiles, composer and feed.
 
 ## What a member gets
 
@@ -34,11 +34,10 @@ Two consequences:
 
 | Gap | Today | Needed |
 |---|---|---|
-| Access tokens | `identities` stores none; `twitter_accounts` stores them as plain text | Encrypted storage (Active Record Encryption) and token refresh |
+| Access tokens | `identities` stores none | Encrypted storage (Active Record Encryption) and token refresh |
 | Background jobs | No queue backend | Solid Queue (uses Postgres, no Redis), run inside Puma at first |
 | Uploads | Active Storage not installed; production is set to local disk | Active Storage on object storage (S3, R2 or similar). Render's disk is wiped on deploy. |
 | Hosting | `render.yaml` has a free database; the CI deploy job has a placeholder service id | A public HTTPS domain, a database that persists, an always-on worker |
-| Old Tweets pages | Posts can be "scheduled" but nothing sends them; no way to add an account | Replace with Chorus |
 
 ## Design
 
@@ -54,7 +53,7 @@ Sign-in and publishing stay **separate**. Signing in with Google should not ask 
 
 One adapter per platform (`app/services/social/bluesky.rb` and so on) behind a single list, like `AuthProviders`. Each adapter declares what it can do (caption length, media types and sizes, can publish, can read) and implements `connect`, `publish`, `fetch_posts`, `refresh`, `disconnect`. The composer and feed read those declarations, so adding a platform does not mean changing screens.
 
-A post's overall status is worked out from its targets, not stored. There is one **Connections** page for every outside account, showing what each does (sign in, chat, publish), with separate consent for each use.
+A post's overall status is worked out from its targets, not stored. There is one **Connections** page for every outside account, showing what each does (sign in, chat, publish), with separate consent for each use. It starts from `/connections` (the account area's "Connected accounts" tab), which today lists sign-in connections.
 
 Rules from the start:
 - The record key for a send is chosen before sending, so a retry cannot post twice.
@@ -74,7 +73,7 @@ Each ships something a member can use and ends with `bin/check` green. S = an ho
 | # | Increment | Done when | Size |
 |---|---|---|---|
 | 0 | **Fix-ups (done 2026-12-29, CLE-79 to CLE-91)** from `DESIGN_REVIEW.md`: delete confirmation, email linking, login CSRF, form styling, remove the Tweets pages, sign-in destination | Each has a spec, and the forms are usable | M to L |
-| 1 | **Connections page and first platform** (Bluesky): `social_accounts`, encryption, connect / list / disconnect | A real Bluesky account connects and disconnects | M |
+| 1 | **Connections page and first platform** (Bluesky), extending `/connections`: `social_accounts`, encryption, connect / list / disconnect | A real Bluesky account connects and disconnects | M |
 | 2 | **Compose, save draft, send now** (text): `posts`, `post_targets`, Solid Queue, character count, per-target status and retry; Chorus in the navbar | A draft can be reopened and sent; a failure says why; a retry cannot post twice | M |
 | 3 | **Feed**: `feed_items` (written on send, so it shows at once), sync job, refresh, paging, filter by account | Posts made in and outside Mutter both show, once each | M |
 | 4 | **Images** on local disk: Active Storage, limits per platform, alt text, preview | An image post works on Bluesky | M |
@@ -100,7 +99,8 @@ Reviews are the slow part and only you can do them.
 2. **Build each integration, or pay a unified posting service?** A service shortens the review work but adds a subscription and puts members' access with a third party. Recommended: build Bluesky and Mastodon directly, then decide before increment 8.
 3. **Hosting and budget:** domain, object storage, worker process, and whether X is worth paying for.
 4. **Audio:** convert to video, or offer only where native.
-5. **Old Tweets pages:** replace them (recommended) or keep them.
+
+Decided: the old Tweets pages were removed (CLE-81).
 
 ## Sources
 

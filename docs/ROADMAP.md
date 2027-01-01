@@ -6,7 +6,7 @@ Sizes: S (an hour or less), M (a session), L (needs a design conversation first)
 
 ## Next up
 
-- [ ] **Register the sign-in apps and try each for real** (S, needs the owner). **GitHub sign-up and Google sign-in are verified for real** (by 2026-12-27). Connect YouTube, Discord and Twitch have credentials but have not been tried yet. Twitter is **paused** (`AuthProviders::PAUSED`): X rejected the app with `client-not-enrolled`, so its developer App must be moved into a Project with API access first. Follow `docs/AUTH_SETUP.md`, then run `bin/rails auth:status`. Until a service has been tried, its flow is verified only up to its login page and against realistic mock responses.
+- [ ] **Register the sign-in apps and try each for real** (S, needs the owner). **GitHub sign-up and Google sign-in are verified for real** (by 2026-12-27). Connect YouTube, Discord and Twitch have credentials but have not been tried yet. Twitter is **paused** (`AuthProviders::PAUSED`): X rejected the app with `client-not-enrolled`, so its developer App must be moved into a Project with API access first. Follow `docs/AUTH_SETUP.md`, then run `bin/rails auth:status`. Until a service has been tried, its flow is verified only up to its login page and against realistic mock responses. While trying each, also check the email rule: a password account with the same address should be refused until it connects that provider.
 
 - [ ] **Set up outgoing mail for production** (S, needs the owner). Pick a mail provider and set `SMTP_ADDRESS`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `MAIL_FROM` (and `APP_HOST` off Render); then try sign-up and password reset there (CLE-89).
 - [ ] **Sign out other sessions when the password changes** (M). The cookie holds only the user id, so an old session outlives a reset.
@@ -61,6 +61,7 @@ Sizes: S (an hour or less), M (a session), L (needs a design conversation first)
 
 ## Done
 
+- Design review fix-ups, CLE-79 to CLE-91: safer account deletion and sign-in, provider linking only to verified emails, attempt limits, readable forms, a tabbed account area, the dead Tweets pages removed, production mail and Action Cable settings (`93079a6` to `d5f821b`; per-item commits in `docs/DESIGN_REVIEW.md`). Choosing a mail provider is still under Next up.
 - Sign-in providers made ready: one provider list, credentials from ENV or Rails credentials, only configured providers offered, GitHub email scope fixed, people can disconnect their own accounts, no repeated "add an email" nag, `bin/rails auth:status`, `docs/AUTH_SETUP.md` (`48393c1`).
 
 - Page builder: editable Home, About and landing pages; carousel, card-row and text blocks; cards that feature a page (`c00da67`).
