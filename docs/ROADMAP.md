@@ -18,7 +18,7 @@ Sizes: S (an hour or less), M (a session), L (needs a design conversation first)
 
 ## Content features (Chorus)
 
-- [ ] Connected social profiles, cross-posting with media, and one feed of a member's posts. Increments, platform limits and open decisions in `docs/CONTENT_PLAN.md`. Increment 0 (the fix-ups in `docs/DESIGN_REVIEW.md`) is done; next is increment 1.
+- [ ] Connected social profiles, cross-posting with media, and one feed of a member's posts. Increments, platform limits and open decisions in `docs/CONTENT_PLAN.md`. Increment 0 (the design review fix-ups) is done; next is increment 1.
 
 ## Page builder
 
@@ -61,7 +61,7 @@ Sizes: S (an hour or less), M (a session), L (needs a design conversation first)
 
 ## Done
 
-- Design review fix-ups, CLE-79 to CLE-91: safer account deletion and sign-in, provider linking only to verified emails, attempt limits, readable forms, a tabbed account area, the dead Tweets pages removed, production mail and Action Cable settings (`93079a6` to `d5f821b`; per-item commits in `docs/DESIGN_REVIEW.md`). Choosing a mail provider is still under Next up.
+- Design review fix-ups, CLE-79 to CLE-91: safer account deletion and sign-in, provider linking only to verified emails, attempt limits, readable forms, a tabbed account area, the dead Tweets pages removed, production mail and Action Cable settings (`93079a6` to `d5f821b`; each commit names its issue). Choosing a mail provider is still under Next up.
 - Sign-in providers made ready: one provider list, credentials from ENV or Rails credentials, only configured providers offered, GitHub email scope fixed, people can disconnect their own accounts, no repeated "add an email" nag, `bin/rails auth:status`, `docs/AUTH_SETUP.md` (`48393c1`).
 
 - Page builder: editable Home, About and landing pages; carousel, card-row and text blocks; cards that feature a page (`c00da67`).
