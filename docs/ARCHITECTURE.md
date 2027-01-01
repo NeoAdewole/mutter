@@ -66,8 +66,16 @@ The CMS routes are last in `config/routes.rb` because they claim everything bene
 
 Postgres. Main tables: `users`, `identities`, `pages`, `page_blocks`, `block_items`, `site_settings`, `audit_logs`. Cascades: deleting a page deletes its blocks and items; deleting a featured page nullifies `block_items.featured_page_id`.
 
+## Mail
+
+`config/mail_settings.rb` lists the variables and is the only place that reads them.
+
+- **Development:** nothing is sent. Each message is saved under `tmp/letter_opener` and read at `/letter_opener` (`letter_opener_web`). Emailed links point at port 3000.
+- **Real delivery from development:** set `SMTP_ADDRESS` (plus `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `MAIL_FROM`) in the shell that starts the server or the task. There is no `.env` loading. Type the password with `read -rs SMTP_PASSWORD && export SMTP_PASSWORD` so it stays out of shell history.
+- **Check a setup:** `bin/rails mail:test TO=you@example.com` (`MailCheck`) sends one message and prints what the server said, never the credentials.
+
 ## Deploy
 
-Production mail and link settings come from the environment (`config/mail_settings.rb` lists the variables). No mail server is configured yet, so sign-up works but no mail is sent until `SMTP_ADDRESS` and friends are set. Action Cable uses Redis only if `REDIS_URL` is set.
+Production mail and link settings come from the environment. No mail server is configured yet, so sign-up works but no mail is sent until `SMTP_ADDRESS` and friends are set. Render blocks ports 465 and 587 on free web services; set `SMTP_PORT` to one the provider offers instead (Brevo 2525, Resend 2587). Action Cable uses Redis only if `REDIS_URL` is set.
 
 `staging` and `pipeline` branches run tests and linters in GitHub Actions and deploy to Render (`render.yaml`; also `fly.toml` and a `Dockerfile` exist). The Render service id in the workflow is still a placeholder.

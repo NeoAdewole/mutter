@@ -5,6 +5,10 @@ Rails.application.routes.draw do
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get 'up' => 'rails/health#show', as: :rails_health_check
 
+  # Mail the app "sent" in development. The gem is only loaded there, and a server started before
+  # it was installed reloads this file without it.
+  mount LetterOpenerWeb::Engine, at: '/letter_opener' if Rails.env.development? && defined?(LetterOpenerWeb)
+
   get 'about', to: 'about#index'
   # The live chat used to be /streaming; /streaming is now the Streaming section's landing page.
   get 'streaming/live-chat', to: 'streaming#show', as: :live_chat

@@ -31,6 +31,19 @@ RSpec.describe MailSettings do
     end
   end
 
+  describe '.development_delivery' do
+    it 'keeps mail on this machine when no mail server is named' do
+      expect(described_class.development_delivery({})).to eq(delivery_method: :letter_opener_web)
+    end
+
+    it 'sends for real, the same way production does, when SMTP_ADDRESS is set' do
+      env = { 'SMTP_ADDRESS' => 'smtp.mail.example', 'SMTP_PORT' => '2525' }
+
+      expect(described_class.development_delivery(env))
+        .to eq(delivery_method: :smtp, smtp_settings: described_class.smtp(env))
+    end
+  end
+
   describe '.from' do
     it 'is MAIL_FROM when given' do
       expect(described_class.from('MAIL_FROM' => 'Mutter <hello@mutter.example>')).to eq('Mutter <hello@mutter.example>')

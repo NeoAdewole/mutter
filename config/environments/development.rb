@@ -36,8 +36,10 @@ Rails.application.configure do
   # Store uploaded files on the local file system (see config/storage.yml for options).
   config.active_storage.service = :local
 
-  # Don't care if the mailer can't send.
-  config.action_mailer.raise_delivery_errors = false
+  # Mail is saved locally and read at /letter_opener; with SMTP_ADDRESS set it is really sent
+  # (config/mail_settings.rb). A failed send raises, so it shows in the log.
+  config.action_mailer.raise_delivery_errors = true
+  MailSettings.development_delivery.each { |name, value| config.action_mailer.public_send(:"#{name}=", value) }
 
   config.action_mailer.perform_caching = false
 

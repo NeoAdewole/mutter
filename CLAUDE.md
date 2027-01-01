@@ -13,9 +13,12 @@ The user's running record lives outside the repo, in `C:\Users\matta\OneDrive\Do
 
 - The repo is in WSL (Ubuntu-26.04) at `~/apps/mutter`; from Windows it is `\\wsl.localhost\Ubuntu-26.04\home\matta\apps\mutter`.
 - Run shell commands as `wsl.exe -e bash -lc 'cd ~/apps/mutter && <cmd>'`. Keep the inner command simple: nested quotes and heredocs break in Git Bash, so write files with the Edit/Write tools instead.
+- For anything with quotes, put the commands in a script file and run `wsl.exe -e bash -l /mnt/c/…/script.sh`. The `-l` matters: without it Ruby is the system 3.3.8 and Bundler refuses to start. PowerShell strips inner double quotes, which once cut a commit message to one word.
 - Edit and Write need a prior Read of the file (a `cat` in Bash does not count).
 - The user's own dev server runs on **:3000**. For a throwaway server use `bin/rails server -p 3011 -b 127.0.0.1 -P /tmp/mutter3011.pid` as a background task (3001 is taken by another app on this machine). Prefix `MUTTER_DB_SUFFIX=_review` and run `db:create db:schema:load` for a disposable database, and drop it afterwards. Postgres is local (user `postgres`, DBs `mutter_dev` / `mutter_test`).
 - Anything created in the dev DB for a manual check (admin users, pages, settings) must be deleted afterwards. Say so if you leave something.
+- Development sends no mail: read it at `/letter_opener` (`docs/ARCHITECTURE.md`, Mail).
+- The running :3000 server reloads `app/` and the routes, but not gems or `config/`. After adding a gem, make sure a reloaded file cannot reference it before the restart, and tell the user to restart.
 
 ## Checks (all must pass before a commit)
 

@@ -67,6 +67,9 @@ group :development do
   # gem "spring"
 
   gem 'seed_dump'
+
+  # Read the mail the app sends at /letter_opener instead of delivering it.
+  gem 'letter_opener_web', '~> 3.0'
 end
 
 group :test do

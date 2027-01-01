@@ -1,5 +1,5 @@
-# Outgoing mail in production, taken from the host's environment. Kept in config/ because
-# config/environments/production.rb needs it while the app boots, before autoloading.
+# Outgoing mail, taken from the environment. Kept in config/ because the files in
+# config/environments need it while the app boots, before autoloading.
 #
 #   APP_HOST        the site's public hostname, used in emailed links (Render's own is the fallback)
 #   MAIL_FROM       sender, e.g. "Mutter <hello@your-domain>"
@@ -19,6 +19,14 @@ module MailSettings
     return settings if env['SMTP_USERNAME'].blank?
 
     settings.merge(user_name: env['SMTP_USERNAME'], password: env['SMTP_PASSWORD'], authentication: :plain)
+  end
+
+  # Development keeps mail on this machine (read it at /letter_opener) unless SMTP_ADDRESS asks for a real send.
+  def development_delivery(env = ENV)
+    server = smtp(env)
+    return { delivery_method: :letter_opener_web } if server.empty?
+
+    { delivery_method: :smtp, smtp_settings: server }
   end
 
   def from(env = ENV)
